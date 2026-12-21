@@ -2,7 +2,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRate } from "../../lib/useRate";
-
+import WalletButton from "../../lib/WalletButton";
 const BILLS = {
   Airtime: { providers: ["MTN", "Airtel", "Glo", "9mobile"], field: "Phone number" },
   Data: { providers: ["MTN", "Airtel", "Glo", "9mobile"], field: "Phone number" },
@@ -34,7 +34,7 @@ export default function Pay() {
     <main>
       <nav className="top panel">
         <Link className="logo" href="/">PayAm</Link>
-        <button className="btn" disabled>Connect wallet</button>
+        <WalletButton />
       </nav>
 
       <div className="panel">
