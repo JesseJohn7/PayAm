@@ -3,7 +3,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRate } from "../../lib/useRate";
 import WalletButton from "../../lib/WalletButton";
-import { payOrder } from "../../lib/pay";
+import { payOrder, addUsdc } from "../../lib/pay";
 
 const BILLS = {
   Airtime: { providers: ["MTN", "Airtel", "Glo", "9mobile"], field: "Phone number" },
