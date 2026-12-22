@@ -27,3 +27,21 @@ export async function payOrder(address: string, usdc: string) {
   if (result.status !== "SUCCESS") throw new Error(`Not confirmed. Check transaction ${sent.hash}`);
   return sent.hash;
 }
+
+export async function addUsdc(address: string) {
+  const usdc = new Asset("USDC", "GBBD47IF6LWK7P7MDEVSCWR7DPUWV3NY3DTQEVFL4NAT4AQH3ZLLFLA5");
+  const tx = new TransactionBuilder(await server.getAccount(address), {
+    fee: BASE_FEE,
+    networkPassphrase: Networks.TESTNET,
+  })
+    .addOperation(Operation.changeTrust({ asset: usdc }))
+    .setTimeout(180)
+    .build();
+
+  const signed = await signTransaction(tx.toXDR(), { networkPassphrase: Networks.TESTNET, address });
+  if (signed.error) throw new Error("Signing was cancelled");
+  const sent = await server.sendTransaction(TransactionBuilder.fromXDR(signed.signedTxXdr, Networks.TESTNET));
+  if (sent.status !== "PENDING") throw new Error("Could not add USDC");
+  const result = await server.pollTransaction(sent.hash, { attempts: 30 });
+  if (result.status !== "SUCCESS") throw new Error("USDC was not added");
+}
