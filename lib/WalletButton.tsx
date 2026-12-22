@@ -2,18 +2,21 @@
 import { useState } from "react";
 import { isConnected, requestAccess, getNetwork } from "@stellar/freighter-api";
 
-export default function WalletButton() {
-  const [label, setLabel] = useState("Connect wallet");
+type Props = { address: string; onChange: (address: string) => void };
 
-  async function connect() {
-    const found = await isConnected();
-    if (!found.isConnected) return setLabel("Install Varial");
-    const { address, error } = await requestAccess();
-    if (error) return setLabel("Try again");
-    const { network } = await getNetwork();
-    if (network !== "TESTNET") return setLabel("Switch to Testnet");
-    setLabel(`${address.slice(0, 4)}…${address.slice(-4)}`);
+export default function WalletButton({ address, onChange }: Props) {
+  const [problem, setProblem] = useState("");
+
+  async function toggle() {
+    setProblem("");
+    if (address) return onChange("");
+    if (!(await isConnected()).isConnected) return setProblem("Install Varial");
+    const access = await requestAccess();
+    if (access.error) return setProblem("Try again");
+    if ((await getNetwork()).network !== "TESTNET") return setProblem("Switch to Testnet");
+    onChange(access.address);
   }
 
-  return <button className="btn" onClick={connect}>{label}</button>;
+  const label = address ? `Disconnect ${address.slice(0, 4)}…${address.slice(-4)}` : problem || "Connect wallet";
+  return <button className="btn" onClick={toggle}>{label}</button>;
 }
