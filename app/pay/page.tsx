@@ -60,6 +60,15 @@ export default function Pay() {
       </nav>
 
       <div className="panel">
+        {address && (
+            <button className="btn" onClick={() =>
+              addUsdc(address)
+                .then(() => setStatus("USDC added. Now get it from the faucet."))
+                .catch((e) => setStatus(e.message))
+            }>
+              Enable test USDC
+            </button>
+          )}
         <div className="tabs">
           {(Object.keys(BILLS) as Bill[]).map((b) => (
             <button key={b} aria-pressed={b === bill} onClick={() => choose(b)}>{b}</button>
