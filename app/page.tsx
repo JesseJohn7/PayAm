@@ -124,20 +124,29 @@ export default function Landing() {
         ))}
       </section>
 
-      <footer className="border-t border-white/10 px-5 py-12 text-center">
+            <section className="px-5 py-16 text-center">
         <p className="text-3xl font-extrabold">Ready to pay am?</p>
         <Link className={`${CTA} mt-5`} href="/pay">Try the demo</Link>
-        <div className="mt-10 flex flex-wrap justify-center gap-3 text-sm">
-          {LINKS.map(([label, href]) => (
-            <a key={label} href={href} target="_blank" className="rounded-full border border-white/20 px-4 py-2 hover:bg-white/10">
-              {label} ↗
-            </a>
-          ))}
+      </section>
+
+      <footer className="border-t border-white/10">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 py-10 md:flex-row md:justify-between">
+          <p className="max-w-sm text-sm text-white/60">
+            Bill payments with USDC on Stellar. Built for Stellar Hacks: Full Orbit.
+            Testnet only: the USDC here is test money, not real money.
+          </p>
+          <div className="flex min-w-0 flex-col gap-4">
+            {[
+              ["PayAm contract", CONTRACT],
+              ["Testnet USDC", "CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA"],
+            ].map(([name, id]) => (
+              <a key={id} href={`${EXPLORER}/contract/${id}`} target="_blank" rel="noreferrer" className="group block">
+                <span className="block text-sm font-bold group-hover:text-[#ffd21f]">{name} ↗</span>
+                <span className="block break-all font-mono text-xs text-white/50">{id}</span>
+              </a>
+            ))}
+          </div>
         </div>
-        <p className="mx-auto mt-4 max-w-full break-all font-mono text-xs text-white/50">{CONTRACT}</p>
-        <p className="mt-6 text-sm text-white/60">
-          Built for Stellar Hacks: Full Orbit. Testnet only: the USDC here is test money, and bill delivery is simulated.
-        </p>
       </footer>
     </main>
   );
