@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRate } from "../../lib/useRate";
 import WalletButton from "../../lib/WalletButton";
 import { payOrder } from "../../lib/pay";
+import Receipt, { ReceiptData } from "../../lib/Receipt";
 
 const BILLS = {
   Airtime: { providers: ["MTN", "Airtel", "Glo", "9mobile"], field: "Phone number" },
@@ -22,7 +23,7 @@ export default function Pay() {
   const [address, setAddress] = useState("");
   const [status, setStatus] = useState("");
   const [busy, setBusy] = useState(false);
-  const [receipt, setReceipt] = useState<{ hash: string; text: string } | null>(null);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   const usdc = rate && Number(naira) > 0 ? (Number(naira) / rate).toFixed(2) : null;
   const ready = Number(usdc) > 0 && account.length >= 10;
@@ -42,9 +43,17 @@ export default function Pay() {
     setReceipt(null);
     setStatus("Approve the payment in your wallet…");
     try {
-      const text = `${provider} ${bill}: ₦${naira} for ${usdc} USDC to ${account}`;
       const hash = await payOrder(address, usdc);
-      setReceipt({ hash, text });
+      setReceipt({
+        hash,
+        rows: [
+          ["Service", `${provider} ${bill}`],
+          [BILLS[bill].field, account],
+          ["Amount", `₦${Number(naira).toLocaleString()}`],
+          ["Paid", `${usdc} USDC`],
+          ["Date", new Date().toLocaleString()],
+        ],
+      });
       setStatus("");
     } catch (e) {
       setStatus(e instanceof Error ? e.message : "Payment failed");
@@ -89,14 +98,7 @@ export default function Pay() {
           </button>
           <p className="note" role="status">{status}</p>
 
-          {receipt && (
-            <div className="note">
-              <strong>Payment confirmed (testnet)</strong>
-              <p>{receipt.text}</p>
-              <p>Bill delivery is simulated.</p>
-              <a href={`https://stellar.expert/explorer/testnet/tx/${receipt.hash}`} target="_blank">View transaction</a>
-            </div>
-          )}
+          {receipt && <Receipt {...receipt} />}
         </div>
       </div>
     </main>
