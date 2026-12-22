@@ -5,6 +5,7 @@ import { useRate } from "../../lib/useRate";
 import WalletButton from "../../lib/WalletButton";
 import { payOrder } from "../../lib/pay";
 import Receipt, { ReceiptData } from "../../lib/Receipt";
+import Setup from "../../lib/Setup";
 
 const BILLS = {
   Airtime: { providers: ["MTN", "Airtel", "Glo", "9mobile"], field: "Phone number" },
@@ -77,6 +78,7 @@ export default function Pay() {
           <Receipt {...receipt} onDone={done} />
         ) : (
           <>
+          {address && <Setup key={address} address={address} />}
             <div className="tabs">
               {(Object.keys(BILLS) as Bill[]).map((b) => (
                 <button key={b} aria-pressed={b === bill} onClick={() => choose(b)}>{b}</button>
