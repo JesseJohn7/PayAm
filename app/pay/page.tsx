@@ -33,23 +33,27 @@ export default function Pay() {
     setBill(next);
     setProvider(BILLS[next].providers[0]);
     setAccount("");
-    setReceipt(null);
     setStatus("");
+  }
+
+  function done() {
+    setReceipt(null);
+    setAccount("");
+    setNaira("");
   }
 
   async function pay() {
     if (!usdc) return;
     setBusy(true);
-    setReceipt(null);
     setStatus("Approve the payment in your wallet…");
     try {
       const hash = await payOrder(address, usdc);
       setReceipt({
         hash,
+        total: `₦${Number(naira).toLocaleString()}`,
         rows: [
           ["Service", `${provider} ${bill}`],
           [BILLS[bill].field, account],
-          ["Amount", `₦${Number(naira).toLocaleString()}`],
           ["Paid", `${usdc} USDC`],
           ["Date", new Date().toLocaleString()],
         ],
@@ -69,37 +73,46 @@ export default function Pay() {
       </nav>
 
       <div className="panel">
-        <div className="tabs">
-          {(Object.keys(BILLS) as Bill[]).map((b) => (
-            <button key={b} aria-pressed={b === bill} onClick={() => choose(b)}>{b}</button>
-          ))}
-        </div>
+        {receipt ? (
+          <Receipt {...receipt} onDone={done} />
+        ) : (
+          <>
+            <div className="tabs">
+              {(Object.keys(BILLS) as Bill[]).map((b) => (
+                <button key={b} aria-pressed={b === bill} onClick={() => choose(b)}>{b}</button>
+              ))}
+            </div>
 
-        <div className="card">
-          <label>Provider
-            <select value={provider} onChange={(e) => setProvider(e.target.value)}>
-              {BILLS[bill].providers.map((p) => <option key={p}>{p}</option>)}
-            </select>
-          </label>
-          <label>{BILLS[bill].field}
-            <input inputMode="numeric" value={account} onChange={(e) => setAccount(digits(e.target.value))} />
-          </label>
-          <label>Amount (₦)
-            <input inputMode="numeric" value={naira} onChange={(e) => setNaira(digits(e.target.value))} />
-          </label>
+            <div className="card">
+              <label>Provider
+                <select value={provider} onChange={(e) => setProvider(e.target.value)}>
+                  {BILLS[bill].providers.map((p) => <option key={p}>{p}</option>)}
+                </select>
+              </label>
+              <label>{BILLS[bill].field}
+                <input inputMode="numeric" value={account} onChange={(e) => setAccount(digits(e.target.value))} />
+              </label>
+              <label>Amount (₦)
+                <input inputMode="numeric" value={naira} onChange={(e) => setNaira(digits(e.target.value))} />
+              </label>
+              <div className="quick">
+                {["500", "1000", "2000", "5000"].map((v) => (
+                  <button key={v} onClick={() => setNaira(v)}>₦{Number(v).toLocaleString()}</button>
+                ))}
+              </div>
 
-          <div className="row"><span>You pay</span><strong>{usdc ?? "–"} USDC</strong></div>
-          <p className="note">
-            {rate ? `1 USDC = ₦${rate.toLocaleString()} (CoinGecko)` : "Waiting for the live rate…"}
-          </p>
+              <div className="row"><span>You pay</span><strong>{usdc ?? "–"} USDC</strong></div>
+              <p className="note">
+                {rate ? `1 USDC = ₦${rate.toLocaleString()} (CoinGecko)` : "Waiting for the live rate…"}
+              </p>
 
-          <button className="btn" disabled={!ready || !address || busy} onClick={pay}>
-            {!address ? "Connect wallet to pay" : busy ? "Paying…" : "Pay now"}
-          </button>
-          <p className="note" role="status">{status}</p>
-
-          {receipt && <Receipt {...receipt} />}
-        </div>
+              <button className="btn" disabled={!ready || !address || busy} onClick={pay}>
+                {!address ? "Connect wallet to pay" : busy ? "Processing…" : "Pay now"}
+              </button>
+              <p className="note" role="status">{status}</p>
+            </div>
+          </>
+        )}
       </div>
     </main>
   );
