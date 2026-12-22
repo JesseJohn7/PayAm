@@ -26,3 +26,19 @@ body { background:#f3f4fb; color:#14163d; }
 .note { font-size:14px; opacity:.7; margin-top:12px; }
 
 @media (max-width:760px) { .hero, .steps { grid-template-columns:1fr; } }
+
+.wallet { position:relative; }
+.chip { background:#fff; border-radius:99px; padding:10px 16px; font-weight:700; cursor:pointer; }
+.dot { display:inline-block; width:8px; height:8px; border-radius:99px; background:#11a45c; margin-right:6px; }
+.menu { position:absolute; right:0; top:52px; width:210px; background:#fff; border-radius:16px; padding:10px; box-shadow:0 12px 32px #14163d26; z-index:5; }
+.menu small { display:block; padding:6px 10px; opacity:.6; }
+.menu button { display:block; width:100%; text-align:left; padding:10px; border-radius:10px; cursor:pointer; }
+.menu button:hover { background:#f3f4fb; }
+.menu .danger { color:#c62828; font-weight:700; }
+.quick { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-bottom:12px; }
+.quick button { padding:8px 0; border-radius:10px; background:#f3f4fb; font-weight:700; cursor:pointer; }
+.receipt { text-align:center; }
+.receipt h1 { font-size:44px; font-weight:800; margin:4px 0 16px; }
+.receipt a { display:block; margin-top:12px; text-decoration:underline; }
+.tick { width:64px; height:64px; margin:0 auto 10px; border-radius:99px; background:#11a45c; color:#fff; font-size:34px; line-height:64px; }
+.plain { width:100%; padding:14px; margin-top:6px; font-weight:700; cursor:pointer; }
