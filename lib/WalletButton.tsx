@@ -5,25 +5,48 @@ import { isConnected, requestAccess, getAddress, getNetwork } from "@stellar/fre
 type Props = { address: string; onChange: (address: string) => void };
 const KEY = "payam-wallet";
 
+// The extension can be slow to respond, so check a few times before giving up
+async function findWallet() {
+  for (let i = 0; i < 3; i++) {
+    if ((await isConnected()).isConnected) return true;
+    await new Promise((r) => setTimeout(r, 700));
+  }
+  return false;
+}
+
 export default function WalletButton({ address, onChange }: Props) {
-  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState("");
   const [open, setOpen] = useState(false);
 
-  // Reconnect after a refresh, unless the user disconnected
   useEffect(() => {
     if (localStorage.getItem(KEY) !== "on") return;
-    getAddress().then((r) => r.address && onChange(r.address)).catch(() => {});
+    setBusy(true);
+    findWallet()
+      .then(async (found) => {
+        if (!found) return;
+        const { address } = await getAddress();
+        if (address) onChange(address);
+      })
+      .catch(() => {})
+      .finally(() => setBusy(false));
   }, [onChange]);
 
   async function connect() {
-    setNote("Connecting…");
-    if (!(await isConnected()).isConnected) return setNote("Install Varial");
-    const access = await requestAccess();
-    if (access.error) return setNote("Try again");
-    if ((await getNetwork()).network !== "TESTNET") return setNote("Switch to Testnet");
-    localStorage.setItem(KEY, "on");
-    onChange(access.address);
-    setNote("");
+    setBusy(true);
+    setProblem("");
+    try {
+      if (!(await findWallet())) return setProblem("missing");
+      const access = await requestAccess();
+      if (access.error) return setProblem("Connection was cancelled.");
+      if ((await getNetwork()).network !== "TESTNET") return setProblem("Switch your wallet to Testnet.");
+      localStorage.setItem(KEY, "on");
+      onChange(access.address);
+    } catch {
+      setProblem("Could not connect. Please try again.");
+    } finally {
+      setBusy(false);
+    }
   }
 
   function disconnect() {
@@ -32,7 +55,24 @@ export default function WalletButton({ address, onChange }: Props) {
     onChange("");
   }
 
-  if (!address) return <button className="btn" onClick={connect}>{note || "Connect wallet"}</button>;
+  if (!address) {
+    return (
+      <div className="wallet">
+        <button className="btn" onClick={connect} disabled={busy}>
+          {busy ? <><span className="spin" /> Connecting…</> : "Connect wallet"}
+        </button>
+        {problem && !busy && (
+          <div className="menu" role="alert">
+            {problem === "missing" ? (
+              <small>No wallet found. On a computer, <a href="https://varialwallet.com" target="_blank">get Varial</a>, then refresh.</small>
+            ) : (
+              <small>{problem}</small>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
     <div className="wallet">
